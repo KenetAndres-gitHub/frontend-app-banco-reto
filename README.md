@@ -1,59 +1,51 @@
-# FrontendApp
+# Banco Sistema MVP - Frontend Application
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.3.
+Esta es la interfaz visual (Web SPA) del **Sistema Bancario MVP**, desarrollada integralmente con **Angular**. Sirve como punto de acceso y consumidora de la red transaccional para la visualización de reportes, cuentas y transacciones.
 
-## Development server
+## 🚀 Arquitectura y Tecnologías
+- **Framework Core:** Angular (Version 17+)
+- **Estilos:** SCSS nativo / Variables CSS dinámicas
+- **Enrutamiento:** Angular Router (SPA / Historia HTML5)
+- **Containerización:** Docker Multietapa con un servidor HTTP altamente concurrido de **Nginx**.
 
-To start a local development server, run:
+---
 
-```bash
-ng serve
-```
+## 🛠 Entorno de Ejecución (Desarrollo y Producción)
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Para una portabilidad consistente, este repositorio abstrae sus librerías de `node_modules` en su contenedor listo para servir sus compilados. 
 
-## Code scaffolding
+*(**Pre-requisito**: Asegúrate de que [el servicio `backend-api` se encuentra operativo y corriendo en el puerto 8080] de su repositorio respectivo antes de interactuar con la interfaz).*
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Opción 1: Despliegue con Docker Compose (Recomendado/Producción)
 
-```bash
-ng generate component component-name
-```
+Asegúrate de tener instalado [Docker](https://www.docker.com/) en tu máquina.
+La orquestación Docker usará compilación _multistage_, donde Node compila localmente los _assets_ optimizados, y descarta su peso integrándolo a la imagen super-ligera de **Nginx**.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+1. Sitúate en la raíz del repositorio `frontend-app`.
+2. Levanta la imagen y enlázala en segundo plano:
+   ```bash
+   docker-compose up --build -d
+   ```
+3. Accede al sistema desde tu navegador directamente en: `http://localhost:4200`
+4. Dado que el Front-end se rige en un servidor SPA (Nginx), si intentas recargar la web o escribir una ruta profunda como `/clientes`, no arrojará código de error 404 y será interceptado exitosamente por Javascript gracias a los `try_files` re-escritos.
 
-```bash
-ng generate --help
-```
+### Opción 2: Desarrollo Nativo y Servidor Angular Local
 
-## Building
+Si estás implementando nuevos controladores de UI y deseas utilizar HMR (_Hot Module Replacement_) de Angular CLI en vivo, ignora a Docker y compila localmente de esta forma:
 
-To build the project run:
+1. Instala los paquetes nativos descritos en el `package.json`:
+   ```bash
+   npm install
+   ```
+2. Ejecuta Node dev server nativo:
+   ```bash
+   npm run start
+   ```
+   * *Opcionalmente si tienes el CLI global:* `ng serve`
+3. El servidor se expondrá de manera iterativa sobre el CLI local en: `http://localhost:4200/`
 
-```bash
-ng build
-```
+---
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## 📦 Estructura de Diseño Minimalista
 
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+No se ocuparon frameworks intrusivos en UI como Bootstrap o TailwindCSS. En pro del paradigma **SOLID y la independencia tecnológica**, el proyecto goza de una jerarquía visual regida solo por Vanilla SCSS dentro de `src/styles.scss`, el cual abstrae colores corporativos, utilidades, y animaciones en base a identificadores semánticos usando el Scope de los componentes Angular.
