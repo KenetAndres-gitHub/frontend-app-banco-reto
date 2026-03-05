@@ -1,0 +1,9 @@
+version: '3.8'
+
+services:
+  frontend_app:
+    build: .
+    container_name: angular_banco_mvp
+    ports:
+      - "4200:80"
+    restart: unless-stopped
