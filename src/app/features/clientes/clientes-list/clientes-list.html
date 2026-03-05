@@ -1,0 +1,90 @@
+<div class="page-header">
+  <h1 class="card-title">Clientes</h1>
+  <div class="page-header-actions">
+    <div class="search-input-wrapper">
+      <span class="search-icon">🔍</span>
+      <input
+        class="search-input"
+        placeholder="Buscar cliente..."
+        [value]="searchTerm()"
+        (input)="onSearchChange($any($event.target).value)"
+      >
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">
+      + Nuevo
+    </button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Identificación</th>
+          <th>ID Cliente</th>
+          <th>Género</th>
+          <th>Edad</th>
+          <th>Teléfono</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td colspan="8" class="text-center text-muted" style="padding: 40px;">Cargando...</td></tr>
+        } @else if (filteredClientes().length === 0) {
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                <div class="empty-state-icon">👥</div>
+                <div class="empty-state-title">Sin resultados</div>
+                <div class="empty-state-text">No se encontraron clientes.</div>
+              </div>
+            </td>
+          </tr>
+        } @else {
+          @for (cliente of filteredClientes(); track cliente.clienteid) {
+            <tr>
+              <td><strong>{{ cliente.nombre }}</strong></td>
+              <td class="font-mono">{{ cliente.identificacion }}</td>
+              <td class="font-mono">{{ cliente.clienteid }}</td>
+              <td>{{ cliente.genero || '—' }}</td>
+              <td>{{ cliente.edad }}</td>
+              <td>{{ cliente.telefono || '—' }}</td>
+              <td>
+                <span class="badge" [class]="cliente.estado ? 'badge-active' : 'badge-inactive'">
+                  {{ cliente.estado ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <button class="btn btn-outline btn-sm" (click)="openEdit(cliente)" title="Editar">✏️</button>
+                  <button class="btn btn-outline btn-sm" (click)="confirmDelete(cliente)" title="Eliminar">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (showForm()) {
+  <app-cliente-form
+    [cliente]="selectedCliente()"
+    (saved)="onFormSaved($event)"
+    (closed)="onFormClosed()"
+  />
+}
+
+@if (showConfirm()) {
+  <app-confirm-dialog
+    title="Eliminar Cliente"
+    [message]="'¿Está seguro de eliminar el cliente ' + (clienteToDelete()?.nombre ?? '') + '?'"
+    (confirmed)="onDeleteConfirmed()"
+    (cancelled)="onDeleteCancelled()"
+  />
+}

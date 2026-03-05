@@ -1,0 +1,87 @@
+<div class="page-header">
+  <h1 class="card-title">Cuentas</h1>
+  <div class="page-header-actions">
+    <div class="search-input-wrapper">
+      <span class="search-icon">🔍</span>
+      <input
+        class="search-input"
+        placeholder="Buscar cuenta..."
+        [value]="searchTerm()"
+        (input)="onSearchChange($any($event.target).value)"
+      >
+    </div>
+    <button class="btn btn-primary" (click)="openCreate()">
+      + Nueva
+    </button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nro. Cuenta</th>
+          <th>Tipo</th>
+          <th>Saldo Inicial</th>
+          <th>Cliente</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td colspan="6" class="text-center text-muted" style="padding: 40px;">Cargando...</td></tr>
+        } @else if (filteredCuentas().length === 0) {
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="empty-state-icon">💳</div>
+                <div class="empty-state-title">Sin resultados</div>
+                <div class="empty-state-text">No se encontraron cuentas.</div>
+              </div>
+            </td>
+          </tr>
+        } @else {
+          @for (cuenta of filteredCuentas(); track cuenta.numeroCuenta) {
+            <tr>
+              <td class="font-mono"><strong>{{ cuenta.numeroCuenta }}</strong></td>
+              <td>{{ cuenta.tipoCuenta }}</td>
+              <td class="font-mono">{{ formatCurrency(cuenta.saldoInicial) }}</td>
+              <td>{{ cuenta.clienteNombre || '—' }}</td>
+              <td>
+                <span class="badge" [class]="cuenta.estado ? 'badge-active' : 'badge-inactive'">
+                  {{ cuenta.estado ? 'Activa' : 'Inactiva' }}
+                </span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <button class="btn btn-outline btn-sm" (click)="openEdit(cuenta)" title="Editar">✏️</button>
+                  <button class="btn btn-outline btn-sm" (click)="confirmDelete(cuenta)" title="Eliminar">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (showForm()) {
+  <app-cuenta-form
+    [cuenta]="selectedCuenta()"
+    [clientes]="clientes()"
+    (saved)="onFormSaved($event)"
+    (closed)="onFormClosed()"
+  />
+}
+
+@if (showConfirm()) {
+  <app-confirm-dialog
+    title="Eliminar Cuenta"
+    [message]="'¿Está seguro de eliminar la cuenta ' + (cuentaToDelete()?.numeroCuenta ?? '') + '?'"
+    (confirmed)="onDeleteConfirmed()"
+    (cancelled)="onDeleteCancelled()"
+  />
+}

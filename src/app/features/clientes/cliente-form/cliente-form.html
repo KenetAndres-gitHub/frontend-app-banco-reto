@@ -1,0 +1,87 @@
+<div class="modal-overlay" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditing ? 'Editar Cliente' : 'Nuevo Cliente' }}</h2>
+      <button class="modal-close" (click)="onClose()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nombre *</label>
+            <input class="form-control" [class.is-invalid]="hasError('nombre')" formControlName="nombre" placeholder="Nombre completo">
+            @if (hasError('nombre')) {
+              <span class="form-error">{{ getError('nombre') }}</span>
+            }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Género</label>
+            <select class="form-control" formControlName="genero">
+              <option value="">Seleccionar</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Femenino">Femenino</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Edad *</label>
+            <input class="form-control" [class.is-invalid]="hasError('edad')" formControlName="edad" type="number" placeholder="18">
+            @if (hasError('edad')) {
+              <span class="form-error">{{ getError('edad') }}</span>
+            }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Identificación *</label>
+            <input class="form-control" [class.is-invalid]="hasError('identificacion')" formControlName="identificacion" placeholder="1234567890">
+            @if (hasError('identificacion')) {
+              <span class="form-error">{{ getError('identificacion') }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Dirección</label>
+            <input class="form-control" formControlName="direccion" placeholder="Dirección">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Teléfono</label>
+            <input class="form-control" formControlName="telefono" placeholder="0991234567">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">ID Cliente *</label>
+            <input class="form-control" [class.is-invalid]="hasError('clienteid')" formControlName="clienteid" placeholder="usuario.unico">
+            @if (hasError('clienteid')) {
+              <span class="form-error">{{ getError('clienteid') }}</span>
+            }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Contraseña {{ isEditing ? '' : '*' }}</label>
+            <input class="form-control" [class.is-invalid]="hasError('contrasena')" formControlName="contrasena" type="password" placeholder="••••••">
+            @if (hasError('contrasena')) {
+              <span class="form-error">{{ getError('contrasena') }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="toggle-wrapper">
+            <input type="checkbox" class="toggle" formControlName="estado" id="clienteEstado">
+            <label class="toggle-label" for="clienteEstado">Estado activo</label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="onClose()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">{{ isEditing ? 'Actualizar' : 'Crear' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

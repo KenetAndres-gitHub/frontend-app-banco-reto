@@ -1,0 +1,97 @@
+<div class="page-header">
+  <h1 class="card-title">Reportes — Estado de Cuenta</h1>
+</div>
+
+<!-- Filtros -->
+<div class="card filter-card">
+  <div class="card-body">
+    <form [formGroup]="form" (ngSubmit)="onSearch()" class="filter-form">
+      <div class="form-group">
+        <label class="form-label">Fecha Inicio *</label>
+        <input class="form-control" [class.is-invalid]="hasError('fechaInicio')" formControlName="fechaInicio" type="date">
+        @if (hasError('fechaInicio')) { <span class="form-error">Obligatorio</span> }
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fecha Fin *</label>
+        <input class="form-control" [class.is-invalid]="hasError('fechaFin')" formControlName="fechaFin" type="date">
+        @if (hasError('fechaFin')) { <span class="form-error">Obligatorio</span> }
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cliente *</label>
+        <select class="form-control" [class.is-invalid]="hasError('cliente')" formControlName="cliente">
+          <option value="">Seleccionar cliente</option>
+          @for (c of clientes(); track c.clienteid) {
+            <option [value]="c.clienteid">{{ c.nombre }} ({{ c.clienteid }})</option>
+          }
+        </select>
+        @if (hasError('cliente')) { <span class="form-error">Obligatorio</span> }
+      </div>
+      <div class="form-group filter-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">
+          {{ loading() ? 'Buscando...' : '🔍 Buscar' }}
+        </button>
+        @if (reporteData().length > 0) {
+          <button type="button" class="btn btn-secondary" (click)="downloadPdf()">
+            📥 Descargar PDF
+          </button>
+        }
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Resultados -->
+@if (searched()) {
+  <div class="card" style="margin-top: 20px;">
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Cuenta</th>
+            <th>Tipo</th>
+            <th>Saldo Inicial</th>
+            <th>Movimiento</th>
+            <th>Saldo Disponible</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (loading()) {
+            <tr><td colspan="8" class="text-center text-muted" style="padding: 40px;">Cargando...</td></tr>
+          } @else if (reporteData().length === 0) {
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-state-icon">📊</div>
+                  <div class="empty-state-title">Sin movimientos</div>
+                  <div class="empty-state-text">No hay movimientos en el rango seleccionado.</div>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            @for (row of reporteData(); track $index) {
+              <tr>
+                <td>{{ formatDate(row.fecha) }}</td>
+                <td><strong>{{ row.cliente }}</strong></td>
+                <td class="font-mono">{{ row.numeroCuenta }}</td>
+                <td>{{ row.tipo }}</td>
+                <td class="font-mono">{{ formatCurrency(row.saldoInicial) }}</td>
+                <td class="font-mono" [class]="row.movimiento >= 0 ? 'text-success' : 'text-danger'">
+                  {{ formatCurrency(row.movimiento) }}
+                </td>
+                <td class="font-mono">{{ formatCurrency(row.saldoDisponible) }}</td>
+                <td>
+                  <span class="badge" [class]="row.estado ? 'badge-active' : 'badge-inactive'">
+                    {{ row.estado ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

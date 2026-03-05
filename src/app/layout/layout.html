@@ -1,0 +1,37 @@
+<app-notification />
+
+<!-- Header -->
+<header class="app-header">
+  <div class="header-brand">
+    <span class="header-icon">🏛</span>
+    <span class="header-title">BANCO</span>
+  </div>
+</header>
+
+<!-- Body: sidebar + content -->
+<div class="app-body">
+  <aside class="app-sidebar">
+    <nav class="sidebar-nav">
+      <a class="nav-item" routerLink="/clientes" routerLinkActive="nav-item--active">
+        <span class="nav-icon">👥</span>
+        <span>Clientes</span>
+      </a>
+      <a class="nav-item" routerLink="/cuentas" routerLinkActive="nav-item--active">
+        <span class="nav-icon">💳</span>
+        <span>Cuentas</span>
+      </a>
+      <a class="nav-item" routerLink="/movimientos" routerLinkActive="nav-item--active">
+        <span class="nav-icon">↕️</span>
+        <span>Movimientos</span>
+      </a>
+      <a class="nav-item" routerLink="/reportes" routerLinkActive="nav-item--active">
+        <span class="nav-icon">📊</span>
+        <span>Reportes</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="app-content">
+    <router-outlet />
+  </main>
+</div>

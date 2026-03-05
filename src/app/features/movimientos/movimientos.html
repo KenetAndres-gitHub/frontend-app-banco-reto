@@ -1,0 +1,74 @@
+<div class="page-header">
+  <h1 class="card-title">Registrar Movimiento</h1>
+</div>
+
+<div class="movimientos-layout">
+  <!-- Formulario -->
+  <div class="card">
+    <div class="card-body">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label class="form-label">Cuenta *</label>
+          <select class="form-control" [class.is-invalid]="hasError('numeroCuenta')" formControlName="numeroCuenta">
+            <option value="">Seleccionar cuenta</option>
+            @for (cuenta of cuentas(); track cuenta.numeroCuenta) {
+              <option [value]="cuenta.numeroCuenta">
+                {{ cuenta.numeroCuenta }} — {{ cuenta.tipoCuenta }} ({{ cuenta.clienteNombre }})
+              </option>
+            }
+          </select>
+          @if (hasError('numeroCuenta')) {
+            <span class="form-error">Campo obligatorio</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Valor *</label>
+          <input class="form-control" [class.is-invalid]="hasError('valor')" formControlName="valor" type="number" step="0.01" placeholder="Positivo = depósito, Negativo = retiro">
+          @if (hasError('valor')) {
+            <span class="form-error">Campo obligatorio</span>
+          }
+          <span class="form-hint">Use valores positivos para depósitos y negativos para retiros.</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()" style="width:100%;">
+          {{ submitting() ? 'Procesando...' : 'Registrar Movimiento' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Resultado -->
+  @if (lastMovimiento(); as mov) {
+    <div class="card result-card">
+      <div class="card-header">
+        <span class="card-title">Comprobante del Movimiento</span>
+        <span class="badge" [class]="mov.tipoMovimiento === 'DEPOSITO' ? 'badge-deposit' : 'badge-withdrawal'">
+          {{ mov.tipoMovimiento }}
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="result-grid">
+          <div class="result-item">
+            <span class="result-label">Cuenta</span>
+            <span class="result-value font-mono">{{ mov.numeroCuenta }}</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Valor</span>
+            <span class="result-value" [class]="mov.valor >= 0 ? 'text-success' : 'text-danger'">
+              {{ formatCurrency(mov.valor) }}
+            </span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Saldo Disponible</span>
+            <span class="result-value font-mono">{{ formatCurrency(mov.saldoDisponible) }}</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Fecha</span>
+            <span class="result-value">{{ formatDate(mov.fecha) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

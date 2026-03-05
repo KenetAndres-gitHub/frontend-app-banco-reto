@@ -1,0 +1,66 @@
+<div class="modal-overlay" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEditing ? 'Editar Cuenta' : 'Nueva Cuenta' }}</h2>
+      <button class="modal-close" (click)="onClose()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nro. Cuenta *</label>
+            <input class="form-control" [class.is-invalid]="hasError('numeroCuenta')" formControlName="numeroCuenta" placeholder="478758">
+            @if (hasError('numeroCuenta')) {
+              <span class="form-error">{{ getError('numeroCuenta') }}</span>
+            }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipo de Cuenta *</label>
+            <select class="form-control" [class.is-invalid]="hasError('tipoCuenta')" formControlName="tipoCuenta">
+              <option value="">Seleccionar</option>
+              <option value="Ahorros">Ahorros</option>
+              <option value="Corriente">Corriente</option>
+            </select>
+            @if (hasError('tipoCuenta')) {
+              <span class="form-error">{{ getError('tipoCuenta') }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Saldo Inicial *</label>
+            <input class="form-control" [class.is-invalid]="hasError('saldoInicial')" formControlName="saldoInicial" type="number" step="0.01" placeholder="0.00">
+            @if (hasError('saldoInicial')) {
+              <span class="form-error">{{ getError('saldoInicial') }}</span>
+            }
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cliente *</label>
+            <select class="form-control" [class.is-invalid]="hasError('clienteid')" formControlName="clienteid">
+              <option value="">Seleccionar cliente</option>
+              @for (c of clientes; track c.clienteid) {
+                <option [value]="c.clienteid">{{ c.nombre }} ({{ c.clienteid }})</option>
+              }
+            </select>
+            @if (hasError('clienteid')) {
+              <span class="form-error">{{ getError('clienteid') }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="toggle-wrapper">
+            <input type="checkbox" class="toggle" formControlName="estado" id="cuentaEstado">
+            <label class="toggle-label" for="cuentaEstado">Estado activo</label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="onClose()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">{{ isEditing ? 'Actualizar' : 'Crear' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
